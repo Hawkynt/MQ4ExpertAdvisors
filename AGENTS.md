@@ -30,9 +30,12 @@ compilation and backtesting happen in MetaTrader.
    in MetaEditor (CI also installs MetaEditor and compiles everything for real);
    strategy changes get a Strategy-Tester backtest before they're called done.
    Update the README's configuration/feature tables when inputs change.
-2. **Commit** (rules above) and **push**.
+2. **Commit** (rules above), **push** to a working branch and open a pull request to `main`.
 3. **Wait for CI** (structural check on ubuntu + real MetaEditor compile on
    windows) and fix until green.
+   The pull request merges through the **merge train** once its gate run is green — the
+   owner's pull requests automatically, anybody else's after the owner comments `/merge`.
+   Never push to `main`, never merge by hand.
 4. **Wait for the nightly**: on `main`, a green CI triggers `nightly.yml`, which
    recompiles and bundles the `.ex4` binaries into `MQ4ExpertAdvisors.zip` and
    publishes a `nightly-yyyyMMdd` prerelease (GFS-pruned). Fix and loop until

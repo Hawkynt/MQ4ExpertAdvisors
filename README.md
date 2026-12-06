@@ -20,6 +20,8 @@
 
 > A modular trading system for MetaTrader 4 that combines advanced order-management strategies (trailing stops, grid recovery, partial closes) with indicator-driven market analysis — built so each expert advisor, indicator and library can be used and tested on its own.
 
+![MQ4ExpertAdvisors](docs/hero.svg)
+
 ## 🧭 Vision
 
 MQL4 encourages a particular kind of program: one file, global state, strategy and plumbing tangled
