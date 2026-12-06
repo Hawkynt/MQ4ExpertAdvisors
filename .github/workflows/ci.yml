@@ -2,10 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches-ignore: [main, merge-train]
   pull_request:
     branches: [main]
   workflow_call: {}
+  workflow_dispatch: {}
 
 # The required gate has two parts: a fast structural syntax check on ubuntu, and
 # a real compile on windows — MetaTrader 4's installer is publicly downloadable,
