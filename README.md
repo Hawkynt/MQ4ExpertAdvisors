@@ -328,12 +328,22 @@ MQ4ExpertAdvisors/
 
 ## 🛠️ Building
 
+On Linux both run MetaTrader headless under Wine — set up once with
+`Scripts/wine/mt-setup.sh --install-deps`, details in [Scripts/wine](Scripts/wine/README.md).
+
 ```bash
 # Build every .mq4 in Experts/
 ./build.sh
 
-# Back-test one EA with the default settings
-./test.sh AdaptiveTrader
+# Back-test one EA (EURUSD H1, last calendar year, control points)
+./test.sh TrailingStop
+
+# ... with explicit settings; prints a summary and writes .htm/.json/.log to TestReports/
+./test.sh TrailingStop --symbol EURUSD --period H1 --from 2020.01.01 --to 2020.12.31 \
+  --model every-tick --deposit 10000 --param TrailingPips=12
+
+# Import free Dukascopy M1 history for the MT4 tester
+Scripts/wine/mt_history.py mt4 --symbol EURUSD --from 2020-01-01 --to 2020-12-31
 ```
 
 ## 🤝 Contributing
