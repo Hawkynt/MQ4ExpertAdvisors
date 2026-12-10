@@ -95,7 +95,7 @@ def fetch_day(sym, day, cache):
         pass
       time.sleep(min(60, 2 * 2 ** attempt))
     if raw is None:
-      raise RuntimeError(f"download failed: {url}")
+      return None  # reported by the caller; cached days are kept
     if day < dt.datetime.now(UTC).date():  # never cache an incomplete day
       os.makedirs(os.path.dirname(path), exist_ok=True)
       with open(path + ".part", "wb") as f:
@@ -123,9 +123,12 @@ def load_m1(sym, start, end, tz, decimals, jobs):
     days.append(d)
     d += dt.timedelta(days=1)
   scale = 10.0 ** decimals
-  bars = []
+  bars, failed = [], []
   with ThreadPoolExecutor(max_workers=jobs) as ex:
     for i, (day, blob) in enumerate(zip(days, ex.map(lambda x: fetch_day(sym, x, cache), days))):
+      if blob is None:
+        failed.append(day)
+        continue
       base = int(dt.datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp())
       for off, o, c, lo, hi, vol in struct.iter_unpack(">5if", blob):
         if vol <= 0:  # Dukascopy pads weekends/no-tick minutes with flat zero-volume candles
@@ -135,6 +138,10 @@ def load_m1(sym, start, end, tz, decimals, jobs):
         print(f"\r  {sym}: {i + 1}/{len(days)} days", end="", file=sys.stderr)
   if sys.stderr.isatty():
     print(file=sys.stderr)
+  if failed:
+    sys.exit(f"{len(failed)} day(s) could not be downloaded ({', '.join(map(str, failed[:5]))}"
+             f"{' ...' if len(failed) > 5 else ''}); the feed is throttling - re-run the same command later, "
+             f"finished days are cached in {cache}")
   bars.sort(key=lambda b: b[0])
   return bars
 
