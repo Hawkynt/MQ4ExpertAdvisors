@@ -154,7 +154,9 @@ fi
 mt_lock "$timeout"
 cleanup() { rm -f "$cfg"; mt_display_stop; }
 trap cleanup EXIT
-rm -f "$data/reports/$name".*
+# report files the testers write: MT4 .htm/.gif, MT5 .htm/.xml plus its .png charts
+report_suffixes=(.htm .html .xml .gif .png -holding.png -hst.png -mfemae.png)
+for suffix in "${report_suffixes[@]}"; do rm -f "$data/reports/$name$suffix"; done
 journal=$(ls -t "$journal_dir"/*.log 2>/dev/null | head -n1)
 journal_lines=$( [ -n "$journal" ] && mt_cat_log "$journal" | wc -l || echo 0)
 mt_display_start
